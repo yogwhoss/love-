@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Salam Kenal + Love Berjatuhan</title>
+  <style>
+    :root {
+      --bg: #000;
+      --fg: #fff;
+      --accent: #ff4d9d;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      display: grid;
+      place-items: center;
+      overflow: hidden; /* biar love keluar rapi */
+    }
+
+    .wrap {
+      text-align: center;
+      display: grid;
+      gap: 1rem;
+      padding: 2rem;
+      max-width: 700px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      letter-spacing: 0.5px;
+    }
+
+    .sub {
+      opacity: 0.85;
+      font-size: clamp(1rem, 2.5vw, 1.25rem);
+      line-height: 1.5;
+    }
+
+    .btn {
+      justify-self: center;
+      border: none;
+      padding: 0.9rem 1.25rem;
+      font-size: 1rem;
+      border-radius: 999px;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--accent), #ff7bbf);
+      color: white;
+      box-shadow: 0 10px 25px rgba(255, 77, 157, 0.35);
+      transition: transform 0.15s ease, filter 0.2s ease;
+    }
+
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: translateY(0); filter: brightness(0.95); }
+
+    /* Tempat hujan love */
+    .love-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none; /* biar klik tetap ke tombol */
+      overflow: hidden;
+      z-index: -1; /* di belakang teks */
+    }
+
+    .love {
+      position: absolute;
+      top: -10vh; /* mulai sedikit di atas layar */
+      font-size: 24px;
+      will-change: transform, opacity;
+      animation: fall linear forwards;
+      text-shadow: 0 6px 16px rgba(255, 77, 157, 0.25);
+      filter: drop-shadow(0 4px 10px rgba(255, 77, 157, 0.35));
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translate3d(var(--x, 0), -10vh, 0) rotate(0deg) scale(1);
+        opacity: 0;
+      }
+      10% { opacity: 1; }
+      100% {
+        transform: translate3d(var(--x-end, 0), 110vh, 0) rotate(360deg) scale(1.1);
+        opacity: 0;
+      }
+    }
+
+    /* Pesan kedua muncul setelah klik */
+    .hidden { display: none; }
+    .show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1 id="headline">Salam kenal yaa 👋</h1>
+    <p id="sub" class="sub">Senang bisa ketemu kamu di sini.</p>
+    <button id="nextBtn" class="btn" aria-label="Lanjut">Next ➜</button>
+
+    <p id="loveMsg" class="sub hidden">I loveee youuuu 💖</p>
+  </div>
+
+  <div id="loveLayer" class="love-layer"></div>
+
+  <script>
+    const nextBtn = document.getElementById('nextBtn');
+    const loveLayer = document.getElementById('loveLayer');
+    const loveMsg = document.getElementById('loveMsg');
+    const headline = document.getElementById('headline');
+    const sub = document.getElementById('sub');
+
+    let raining = false;
+    let rainTimer;
+
+    function makeHeart() {
+      const el = document.createElement('div');
+      el.className = 'love';
+      // Random pilih karakter heart
+      const hearts = ['❤️','💖','💘','💝','💗','💓','💕'];
+      el.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+
+      const vw = Math.max(document.documentElement.clientWidth, window.innerWidth || 0);
+      const startX = Math.random() * vw;
+      const endX = startX + (Math.random() * 160 - 80); // sedikit menyamping
+      const duration = 4 + Math.random() * 3; // 4-7 detik
+      const size = 18 + Math.random() * 22; // 18-40 px
+
+      el.style.left = startX + 'px';
+      el.style.setProperty('--x', '0px');
+      el.style.setProperty('--x-end', (endX - startX) + 'px');
+      el.style.fontSize = size + 'px';
+      el.style.animationDuration = duration + 's';
+      el.style.opacity = 0.9;
+
+      // Sedikit goyang horizontal
+      el.animate([
+        { transform: `translate3d(0,-10vh,0) rotate(0deg)` },
+        { transform: `translate3d(${(endX-startX)/2}px,50vh,0) rotate(180deg)` },
+        { transform: `translate3d(${endX-startX}px,110vh,0) rotate(360deg)` }
+      ], {
+        duration: duration * 1000,
+        easing: 'linear'
+      });
+
+      el.addEventListener('animationend', () => el.remove());
+      // Jaga-jaga hapus setelah durasi
+      setTimeout(() => el.remove(), duration * 1000 + 200);
+
+      loveLayer.appendChild(el);
+    }
+
+    function startRain() {
+      if (raining) return;
+      raining = true;
+      // munculkan pesan love
+      loveMsg.classList.remove('hidden');
+      loveMsg.classList.add('show');
+
+      // Sembunyikan teks awal biar fokus ke love
+      headline.textContent = 'Hehe ✨';
+      sub.textContent = 'Semoga harimu menyenangkan!';
+
+      // pembuatan heart berkala
+      rainTimer = setInterval(() => {
+        for (let i = 0; i < 5; i++) makeHeart(); // 5 heart per batch
+      }, 250);
+
+      // otomatis berhenti setelah beberapa detik
+      setTimeout(stopRain, 8000); // 8 detik
+    }
+
+    function stopRain() {
+      if (!raining) return;
+      raining = false;
+      clearInterval(rainTimer);
+    }
+
+    nextBtn.addEventListener('click', () => {
+      // Kalau sudah pernah, jadikan tombol untuk replay
+      if (!raining) {
+        startRain();
+        nextBtn.textContent = 'Ulangi efek love';
+      } else {
+        // jika sedang hujan, klik akan menghentikan lalu mulai lagi
+        stopRain();
+        setTimeout(startRain, 50);
+      }
+    });
+
+    // Responsif saat resize
+    window.addEventListener('resize', () => {
+      // tidak perlu apa-apa, posisi baru akan dihitung tiap heart dibuat
+    });
+  </script>
+</body>
+</html>
